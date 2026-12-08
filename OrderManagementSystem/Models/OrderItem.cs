@@ -4,7 +4,6 @@ namespace OrderManagementSystem.Models
 {
     public class OrderItem
     {
-        [Key]
         public int Id { get; set; }
         public int Quantity { get; set; }
         public int OrderId { get; set; } //reperesents fk

@@ -1,0 +1,68 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using OrderManagementSystem.Data;
+using OrderManagementSystem.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace OrderManagementSystem.Controllers
+{
+    [Route("api/orders")]
+    [ApiController]
+    public class OrdersController : ControllerBase
+    {
+        private readonly OrderManagementContext _context;
+        public OrdersController(OrderManagementContext orderManagementContext)
+        {
+            _context = orderManagementContext;
+        }
+
+        // GET: api/<OrdersController>
+        [HttpGet]
+        public async Task<IEnumerable<Order>> GetOrders()
+        {
+            return await _context.Orders.ToListAsync();
+        }
+
+        // GET api/<OrdersController>/5
+        [HttpGet("{id}")]
+        public async Task<Order> GetOrder(int id)
+        {
+            return await _context.Orders.FindAsync(id);
+        }
+
+        // POST api/<OrdersController>
+        [HttpPost]
+        public async Task PostOrder(Order order)
+        {
+            _context.Orders.Add(order);
+
+            await _context.SaveChangesAsync();
+        }
+
+        // PUT api/<OrdersController>/5
+        [HttpPut("{id}")]
+        public async Task PutOrder(int id,Order order)
+        {
+            if (id == order.Id)
+            {
+                _context.Entry(order).State = EntityState.Modified;
+
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        // DELETE api/<OrdersController>/
+        [HttpDelete("{id}")]
+        public async Task DeleteOrder(int id)
+        {
+            var ordr = _context.Orders.Find(id);
+
+            if(ordr != null)
+            {
+                _context.Orders.Remove(ordr);
+                await _context.SaveChangesAsync();
+
+            }
+        }
+    }
+}

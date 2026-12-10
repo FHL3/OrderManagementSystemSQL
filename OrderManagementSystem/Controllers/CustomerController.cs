@@ -33,16 +33,19 @@ namespace OrderManagementSystem.Controllers
         }
         // POST api/<CustomersController>
         [HttpPost]
-        public async Task PostCustomer(Customer customer)
+        public async Task AddCustomer(Customer customer)
         {
+            
             _context.Customers.Add(customer);
 
             await _context.SaveChangesAsync();
+            
         }
 
         // PUT api/<CustomersController>/5
         [HttpPut("{id}")]
-        public async Task PutCustomer(int id, Customer customer)
+        [Route("UpdateCustomer")]
+        public async Task UpdateCustomer(int id, Customer customer)
         {
             if (id == customer.Id)
             {
@@ -55,14 +58,19 @@ namespace OrderManagementSystem.Controllers
 
         // DELETE api/<CustomersController>/5
         [HttpDelete("{id}")]
-        public async Task DeleteCustomer(int id)
+        public async Task<string> DeleteCustomer(int id)
         {
-            var cust =_context.Customers.Find(id);
+            var cust = await _context.Customers.Where(c => c.Id == id).FirstOrDefaultAsync();
 
             if (cust != null)
             {
                 _context.Customers.Remove(cust);
                 await _context.SaveChangesAsync();
+                return "Customer deleted successfully";
+            }
+            else
+            {
+                return "Customer not found.";
             }
         }
     }

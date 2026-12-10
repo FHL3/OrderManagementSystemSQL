@@ -32,7 +32,7 @@ namespace OrderManagementSystem.Controllers
         }
         // POST api/<ProductsController>
         [HttpPost]
-        public async Task PostProduct(Product product)
+        public async Task AddProduct(Product product)
         {
             orderManagementContext.Products.Add(product);
 
@@ -41,27 +41,30 @@ namespace OrderManagementSystem.Controllers
 
         // PUT api/<ProductsController>/5
         [HttpPut("{id}")]
-        public async Task PutProduct(int id, Product product)
+        public async Task<string> UpdateProduct(Product product)
         {
-            if (id == product.Id)
-            {
-                orderManagementContext.Entry(product).State = EntityState.Modified;
+            orderManagementContext.Entry(product).State = EntityState.Modified;
 
-                await orderManagementContext.SaveChangesAsync();
-            }
+            await orderManagementContext.SaveChangesAsync();
+            return "Product successefully updated.";
             
         }
 
         // DELETE api/<ProductsController>/5
         [HttpDelete("{id}")]
-        public async Task DeleteProduct(int id)
+        public async Task<string> DeleteProduct(int id)
         {
-            var product = orderManagementContext.Products.Find(id);
+            var product = await orderManagementContext.Products.Where(p => p.Id == id).FirstOrDefaultAsync();
 
             if (product != null)
             {
                 orderManagementContext.Products.Remove(product);
                 await orderManagementContext.SaveChangesAsync();
+                return "Product deleted successfully.";
+            }
+            else
+            {
+                return "Product not found.";
             }
         }
     }

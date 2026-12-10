@@ -32,36 +32,41 @@ namespace OrderManagementSystem.Controllers
 
         // POST api/<OrdersController>
         [HttpPost]
-        public async Task PostOrder(Order order)
+        public async Task<string> AddOrder(Order order)
         {
             _context.Orders.Add(order);
 
             await _context.SaveChangesAsync();
-        }
 
+            return "Order added succesfully";
+        }
+        
         // PUT api/<OrdersController>/5
         [HttpPut("{id}")]
-        public async Task PutOrder(int id,Order order)
+        public async Task<string> UpdateOrder(Order order)
         {
-            if (id == order.Id)
-            {
-                _context.Entry(order).State = EntityState.Modified;
 
-                await _context.SaveChangesAsync();
-            }
+            _context.Entry(order).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            return "Order updated successfully";
         }
 
         // DELETE api/<OrdersController>/
         [HttpDelete("{id}")]
-        public async Task DeleteOrder(int id)
+        public async Task<string> DeleteOrder(int id)
         {
-            var ordr = _context.Orders.Find(id);
+            var ordr = await _context.Orders.Where(o => o.Id == id).FirstOrDefaultAsync();
 
-            if(ordr != null)
+            if (ordr != null)
             {
                 _context.Orders.Remove(ordr);
                 await _context.SaveChangesAsync();
-
+                return "Order deleted successfully";
+            }
+            else
+            {
+                return "Order not found.";
             }
         }
     }

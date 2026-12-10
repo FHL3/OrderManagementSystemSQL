@@ -32,36 +32,40 @@ namespace OrderManagementSystem.Controllers
 
         // POST api/<OrderItemsController>
         [HttpPost]
-        public async Task PostOrderItem(OrderItem orderit)
+        public async Task<string> AddOrderItem(OrderItem orderit)
         {
             _context.OrderItems.Add(orderit);
 
             await _context.SaveChangesAsync();
+
+            return "OrderItem added successfully";
         }
 
         // PUT api/<OrderItemsController>/5
         [HttpPut("{id}")]
-        public async Task PutOrderItem(int id, OrderItem orderit)
+        public async Task<string> UpdateOrderItem(int id, OrderItem orderit)
         {
-            if (id == orderit.Id)
-            {
-                _context.Entry(orderit).State = EntityState.Modified;
+            _context.Entry(orderit).State = EntityState.Modified;
 
-                await _context.SaveChangesAsync();
-            }
+            await _context.SaveChangesAsync();
+            return "OrderItem updated successfully";
         }
 
         // DELETE api/<OrderItemsController>/
         [HttpDelete("{id}")]
-        public async Task DeleteOrderItem(int id)
+        public async Task<string> DeleteOrderItem(int id)
         {
-            var ordr = _context.OrderItems.Find(id);
+            var ordIO = await _context.OrderItems.Where(o => o.Id == id).FirstOrDefaultAsync();
 
-            if (ordr != null)
+            if (ordIO != null)
             {
-                _context.OrderItems.Remove(ordr);
+                _context.OrderItems.Remove(ordIO);
                 await _context.SaveChangesAsync();
-
+                return "Order deleted successfully";
+            }
+            else
+            {
+                return "Order not found.";
             }
         }
     }

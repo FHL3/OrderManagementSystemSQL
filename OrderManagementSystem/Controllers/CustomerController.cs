@@ -35,7 +35,6 @@ namespace OrderManagementSystem.Controllers
         [HttpPost]
         public async Task AddCustomer(Customer customer)
         {
-            
             _context.Customers.Add(customer);
 
             await _context.SaveChangesAsync();
@@ -43,17 +42,25 @@ namespace OrderManagementSystem.Controllers
         }
 
         // PUT api/<CustomersController>/5
-        [HttpPut("{id}")]
+        [HttpPut]
         [Route("UpdateCustomer")]
-        public async Task UpdateCustomer(int id, Customer customer)
+        public async Task<string> UpdateCustomer(Customer customer)
         {
-            if (id == customer.Id)
-            {
-                _context.Entry(customer).State = EntityState.Modified;
+            var existCust = await _context.Customers.FirstOrDefaultAsync(c => c.Id == customer.Id);
 
+            if(existCust != null)
+            {
+                existCust.Name = customer.Name;
+                existCust.Surname = customer.Surname;
                 await _context.SaveChangesAsync();
+                return "Customer successfully updated";
+            }
+            else
+            {
+                return "Customer not found";
             }
 
+            
         }
 
         // DELETE api/<CustomersController>/5

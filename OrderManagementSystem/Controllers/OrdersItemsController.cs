@@ -42,13 +42,23 @@ namespace OrderManagementSystem.Controllers
         }
 
         // PUT api/<OrderItemsController>/5
-        [HttpPut("{id}")]
-        public async Task<string> UpdateOrderItem(int id, OrderItem orderit)
+        [HttpPut]
+        public async Task<string> UpdateOrderItem(OrderItem orderit)
         {
-            _context.Entry(orderit).State = EntityState.Modified;
+            var existOrdIO = await _context.OrderItems.FirstOrDefaultAsync(i => i.Id == orderit.Id);
+            if(existOrdIO != null)
+            {
+                existOrdIO.Quantity = orderit.Quantity;
+                existOrdIO.OrderId = orderit.OrderId;
+                existOrdIO.ProductId = orderit.ProductId;
+                await _context.SaveChangesAsync();
 
-            await _context.SaveChangesAsync();
-            return "OrderItem updated successfully";
+                return "OrderItem successfully updated";
+            }
+            else
+            {
+                return "OrderItem not found";
+            }
         }
 
         // DELETE api/<OrderItemsController>/

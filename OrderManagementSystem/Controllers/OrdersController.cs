@@ -42,14 +42,21 @@ namespace OrderManagementSystem.Controllers
         }
         
         // PUT api/<OrdersController>/5
-        [HttpPut("{id}")]
+        [HttpPut]
         public async Task<string> UpdateOrder(Order order)
         {
+            var existOrder = await _context.Orders.FirstOrDefaultAsync();
 
-            _context.Entry(order).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-
-            return "Order updated successfully";
+            if (existOrder != null)
+            {
+                existOrder.CustomerId = order.CustomerId;
+                await _context.SaveChangesAsync();
+                return "Order successfully updated";
+            }
+            else
+            {
+                return "Order not found";
+            }
         }
 
         // DELETE api/<OrdersController>/

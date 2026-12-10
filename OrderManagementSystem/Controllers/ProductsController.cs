@@ -40,13 +40,22 @@ namespace OrderManagementSystem.Controllers
         }
 
         // PUT api/<ProductsController>/5
-        [HttpPut("{id}")]
+        [HttpPut]
         public async Task<string> UpdateProduct(Product product)
         {
-            orderManagementContext.Entry(product).State = EntityState.Modified;
+            var existProd = await orderManagementContext.Products.FirstOrDefaultAsync(p => p.Id == product.Id);
 
-            await orderManagementContext.SaveChangesAsync();
-            return "Product successefully updated.";
+            if (existProd != null)
+            {
+                existProd.Name = product.Name;
+                await orderManagementContext.SaveChangesAsync();
+                return "Product successefully updated.";
+            }else
+            {
+                return "Product not found";
+            }
+
+            
             
         }
 

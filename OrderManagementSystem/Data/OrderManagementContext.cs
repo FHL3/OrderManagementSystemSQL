@@ -96,11 +96,11 @@ namespace OrderManagementSystem.Data
             modelBuilder.Entity<Customer>().Property(c => c.Name).IsRequired().HasMaxLength(50);
 
             //Relationship
-            modelBuilder.Entity<Order>().HasOne(o => o.Customers).WithMany(c => c.Orders).HasForeignKey(o => o.CustomerId);
+            modelBuilder.Entity<Order>().HasOne(o => o.Customer).WithMany().HasForeignKey(o => o.CustomerId);
 
-            modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Orders).WithMany(o => o.OrderItems).HasForeignKey(oi => oi.OrderId);
+            modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Orders).WithMany().HasForeignKey(oi => oi.OrderId);
 
-            modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Products).WithMany(o => o.OrderItems).HasForeignKey(oi => oi.ProductId);
+            modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Products).WithMany().HasForeignKey(oi => oi.ProductId);
         }
     }
 }

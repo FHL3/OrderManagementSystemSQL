@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using OrderManagementSystem.Data;
+﻿using Microsoft.AspNetCore.Mvc;
 using OrderManagementSystem.Models;
-using Microsoft.EntityFrameworkCore;
+using OrderManagementSystem.Services;
 
 namespace OrderManagementSystem.Controllers
 {
@@ -10,71 +8,71 @@ namespace OrderManagementSystem.Controllers
     [ApiController]
     public class ProductsController : ControllerBase
     {
-        private readonly OrderManagementContext orderManagementContext;
+        private readonly ProductService _productService;
 
-        public ProductsController(OrderManagementContext context)
+        public ProductsController(ProductService productService)
         {
-            orderManagementContext = context;
+            _productService = productService;
         }
         // GET: api/<ProductsController>
         [HttpGet]
-        public async Task<IEnumerable<Product>> GetProducts()
+        public async Task<ActionResult<IEnumerable<Product>>> GetProducts(CancellationToken cancellationToken)
         {
-            return await orderManagementContext.Products.ToListAsync();
+            var products = await _productService.GetProductsAsync(cancellationToken);
+            return Ok(products);
         }
 
         // GET api/<ProductsController>/5
         [HttpGet("{id}")]
-        public async Task<Product> GetProduct(int id)
+        public async Task<ActionResult<Product>> GetProduct(int id, CancellationToken cancellationToken)
         {
-            return await orderManagementContext.Products.FindAsync(id);
+            var product = await _productService.GetProductByIdAsync(id, cancellationToken);
+            if (product == null)
+            {
+                return NotFound("Product not found");
+            }
 
+            return Ok(product);
         }
         // POST api/<ProductsController>
         [HttpPost]
-        public async Task AddProduct(Product product)
+        public async Task<IActionResult> AddProduct(Product product, CancellationToken cancellationToken)
         {
-            orderManagementContext.Products.Add(product);
+            await _productService.AddProductAsync(product, cancellationToken);
 
-            await orderManagementContext.SaveChangesAsync();
+            return CreatedAtAction(nameof(AddProduct), product);
         }
 
         // PUT api/<ProductsController>/5
         [HttpPut]
-        public async Task<string> UpdateProduct(Product product)
+        public async Task<IActionResult> UpdateProduct(Product product, CancellationToken cancellationToken)
         {
-            var existProd = await orderManagementContext.Products.FirstOrDefaultAsync(p => p.Id == product.Id);
+            var existingProduct = await _productService.GetProductByIdAsync(product.Id, cancellationToken);
 
-            if (existProd != null)
+            if (existingProduct == null)
             {
-                existProd.Name = product.Name;
-                await orderManagementContext.SaveChangesAsync();
-                return "Product successefully updated.";
-            }else
-            {
-                return "Product not found";
+                return NotFound("Product not found");
             }
 
-            
-            
+            await _productService.UpdateProductAsync(product, cancellationToken);
+
+            return Ok("Product successfully updated");
         }
 
         // DELETE api/<ProductsController>/5
         [HttpDelete("{id}")]
-        public async Task<string> DeleteProduct(int id)
+        public async Task<IActionResult> DeleteProduct(int id, CancellationToken cancellationToken)
         {
-            var product = await orderManagementContext.Products.Where(p => p.Id == id).FirstOrDefaultAsync();
+            var existingProduct = await _productService.GetProductByIdAsync(id, cancellationToken);
 
-            if (product != null)
+            if (existingProduct == null)
             {
-                orderManagementContext.Products.Remove(product);
-                await orderManagementContext.SaveChangesAsync();
-                return "Product deleted successfully.";
+                return NotFound("Product not found");
             }
-            else
-            {
-                return "Product not found.";
-            }
+
+            await _productService.DeleteProductAsync(id, cancellationToken);
+
+            return Ok("Product successfully deleted");
         }
     }
 }

@@ -2,12 +2,10 @@
 
 namespace OrderManagementSystem.Models
 {
-    public class Customer
+    public class Customer : SharedProperties
     {
         public int Id { get; set; }
         public string Name { get; set; }
         public string Surname { get; set; }
-
-        public ICollection<Order> Orders { get; set; }
     }
 }

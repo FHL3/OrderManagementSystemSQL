@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using OrderManagementSystem.Data;
 using OrderManagementSystem.Models;
+using OrderManagementSystem.Services;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -11,72 +12,69 @@ namespace OrderManagementSystem.Controllers
     [ApiController]
     public class OrdersItemsController : ControllerBase
     {
-        private readonly OrderManagementContext _context;
-        public OrdersItemsController(OrderManagementContext context)
+        private readonly OrderItemService _orderitemService;
+        public OrdersItemsController(OrderItemService orderItemService)
         {
-            _context = context;
+            _orderitemService = orderItemService;
         }
         // GET: api/<OrderItemsController>
         [HttpGet]
-        public async Task<IEnumerable<OrderItem>> GetOrderItems()
+        public async Task<ActionResult<IEnumerable<OrderItem>>> GetOrderItems(CancellationToken cancellationToken)
         {
-            return await _context.OrderItems.ToListAsync();
+            var oi =  await _orderitemService.GetOrderItemAsync(cancellationToken);
+
+            return Ok(oi);
         }
 
         // GET api/<OrderItemsController>/5
         [HttpGet("{id}")]
-        public async Task<OrderItem> GetOrderItem(int id)
+        public async Task<ActionResult<OrderItem>> GetOrderItem(int id, CancellationToken cancellationToken)
         {
-            return await _context.OrderItems.FindAsync(id);
+            var oi =  await _orderitemService.GetOrderItemByIdAsync(id, cancellationToken);
+            if (oi == null)
+            {
+                return NotFound();
+            }
+            return Ok();
         }
 
         // POST api/<OrderItemsController>
         [HttpPost]
-        public async Task<string> AddOrderItem(OrderItem orderit)
+        public async Task<IActionResult> AddOrderItem(OrderItem orderit, CancellationToken cancellationToken)
         {
-            _context.OrderItems.Add(orderit);
+            await _orderitemService.AddOrderItemAsync(orderit, cancellationToken);
 
-            await _context.SaveChangesAsync();
-
-            return "OrderItem added successfully";
-        }
+            return CreatedAtAction(nameof(OrderItem), orderit);
+         }
 
         // PUT api/<OrderItemsController>/5
         [HttpPut]
-        public async Task<string> UpdateOrderItem(OrderItem orderit)
+        public async Task<IActionResult> UpdateOrderItem(OrderItem orderit, CancellationToken  cancellationToken)
         {
-            var existOrdIO = await _context.OrderItems.FirstOrDefaultAsync(i => i.Id == orderit.Id);
-            if(existOrdIO != null)
-            {
-                existOrdIO.Quantity = orderit.Quantity;
-                existOrdIO.OrderId = orderit.OrderId;
-                existOrdIO.ProductId = orderit.ProductId;
-                await _context.SaveChangesAsync();
+            var ExistOrderItem = await _orderitemService.GetOrderItemByIdAsync(orderit.Id, cancellationToken);
 
-                return "OrderItem successfully updated";
-            }
-            else
+            if (ExistOrderItem == null)
             {
-                return "OrderItem not found";
+                return NotFound();
             }
+            await _orderitemService.UpdateOrderItemAsync(orderit, cancellationToken);
+            return Ok();
         }
 
         // DELETE api/<OrderItemsController>/
         [HttpDelete("{id}")]
-        public async Task<string> DeleteOrderItem(int id)
+        public async Task<IActionResult> DeleteOrderItem(int id, CancellationToken cancellationToken)
         {
-            var ordIO = await _context.OrderItems.Where(o => o.Id == id).FirstOrDefaultAsync();
+            var ExistOrderItem = await _orderitemService.GetOrderItemByIdAsync(id, cancellationToken);
 
-            if (ordIO != null)
+            if (ExistOrderItem == null)
             {
-                _context.OrderItems.Remove(ordIO);
-                await _context.SaveChangesAsync();
-                return "Order deleted successfully";
+                return NotFound();
             }
-            else
-            {
-                return "Order not found.";
-            }
+
+            await _orderitemService.DeleteOrderItemAsync(id, cancellationToken);
+
+            return Ok();
         }
     }
 }

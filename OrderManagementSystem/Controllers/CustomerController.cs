@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OrderManagementSystem.Data;
 using OrderManagementSystem.Models;
+using OrderManagementSystem.Services;
 
 namespace OrderManagementSystem.Controllers
 {
@@ -10,75 +11,73 @@ namespace OrderManagementSystem.Controllers
     [ApiController]
     public class CustomerController : ControllerBase
     {
-        private readonly OrderManagementContext _context;
 
-        public CustomerController(OrderManagementContext context)
+        private readonly CustomerService _customerService;
+        public CustomerController(CustomerService customerService)
         {
-            _context = context;
+            _customerService = customerService;
         }
 
         // GET: api/<CustomerController>
         [HttpGet]
-        public async Task<IEnumerable<Customer>> GetCustomers()
+        public async Task<ActionResult<IEnumerable<Customer>>> GetCustomers(CancellationToken cancellationToken)
         {
-            return await _context.Customers.ToListAsync();
+            var customers =  await _customerService.GetCustomersAsync(cancellationToken);
+            return Ok(customers);
         }
 
         // GET api/<CustomersController>/5
         [HttpGet("{id}")]
-        public async Task<Customer> GetCustomer(int id)
+        public async Task<ActionResult<Customer>> GetCustomer(int id, CancellationToken cancellationToken)
         {
-            return await _context.Customers.FindAsync(id);
+            var customer = await _customerService.GetCustomerByIdAsync(id, cancellationToken);
+            if (customer == null)
+            {
+                return NotFound("Customer Not found");
+            }
+            return Ok(customer);
 
         }
         // POST api/<CustomersController>
         [HttpPost]
-        public async Task AddCustomer(Customer customer)
+        public async Task<IActionResult> AddCustomer(Customer customer, CancellationToken cancellationToken)
         {
-            _context.Customers.Add(customer);
+             await _customerService.AddCustomerAsync(customer, cancellationToken);
 
-            await _context.SaveChangesAsync();
-            
+            return CreatedAtAction(nameof(Customer), new {id = customer.Id }, customer);
         }
 
         // PUT api/<CustomersController>/5
         [HttpPut]
         [Route("UpdateCustomer")]
-        public async Task<string> UpdateCustomer(Customer customer)
+        public async Task<IActionResult> UpdateCustomer(Customer customer, CancellationToken cancellationToken)
         {
-            var existCust = await _context.Customers.FirstOrDefaultAsync(c => c.Id == customer.Id);
+            var existingCust = await _customerService.GetCustomerByIdAsync(customer.Id, cancellationToken);
 
-            if(existCust != null)
+            if (existingCust == null)
             {
-                existCust.Name = customer.Name;
-                existCust.Surname = customer.Surname;
-                await _context.SaveChangesAsync();
-                return "Customer successfully updated";
-            }
-            else
-            {
-                return "Customer not found";
+                return NotFound("Customer not found");
             }
 
-            
+            await _customerService.UpdateCustomerAsync(customer, cancellationToken);
+
+            return Ok("Customer successfully updated");
         }
 
         // DELETE api/<CustomersController>/5
         [HttpDelete("{id}")]
-        public async Task<string> DeleteCustomer(int id)
+        public async Task<IActionResult> DeleteCustomer(int id, CancellationToken cancellationToken)
         {
-            var cust = await _context.Customers.Where(c => c.Id == id).FirstOrDefaultAsync();
+            var existingCust = await _customerService.GetCustomerByIdAsync(id, cancellationToken);
 
-            if (cust != null)
+            if (existingCust == null)
             {
-                _context.Customers.Remove(cust);
-                await _context.SaveChangesAsync();
-                return "Customer deleted successfully";
+                return NotFound("Customer not found");
             }
-            else
-            {
-                return "Customer not found.";
-            }
+
+            await _customerService.DeleteCustomerAsync(id, cancellationToken);
+
+            return Ok("Customer successfully deleted");
         }
     }
 }

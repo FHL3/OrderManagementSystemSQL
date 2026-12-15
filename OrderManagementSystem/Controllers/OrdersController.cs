@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OrderManagementSystem.Data;
 using OrderManagementSystem.Models;
-using Microsoft.EntityFrameworkCore;
+using OrderManagementSystem.Services;
 
 namespace OrderManagementSystem.Controllers
 {
@@ -10,71 +12,70 @@ namespace OrderManagementSystem.Controllers
     [ApiController]
     public class OrdersController : ControllerBase
     {
-        private readonly OrderManagementContext _context;
-        public OrdersController(OrderManagementContext orderManagementContext)
+        private readonly OrderService _orderService;
+        public OrdersController(OrderService orderService)
         {
-            _context = orderManagementContext;
+            _orderService = orderService;
         }
 
         // GET: api/<OrdersController>
         [HttpGet]
-        public async Task<IEnumerable<Order>> GetOrders()
+        public async Task<ActionResult<IEnumerable<Order>>> GetOrders(CancellationToken cancellationToken)
         {
-            return await _context.Orders.ToListAsync();
+            var orders = await _orderService.GetOrdersAsync(cancellationToken);
+
+            return Ok(orders);
         }
 
         // GET api/<OrdersController>/5
         [HttpGet("{id}")]
-        public async Task<Order> GetOrder(int id)
+        public async Task<ActionResult<Order>> GetOrder(int id, CancellationToken cancellationToken)
         {
-            return await _context.Orders.FindAsync(id);
+           var orders =  await _orderService.GetOrderByIdAsync(id, cancellationToken);
+            if (orders == null)
+            {
+                return NotFound("Order not found");
+            }
+            return Ok(orders);
         }
 
         // POST api/<OrdersController>
         [HttpPost]
-        public async Task<string> AddOrder(Order order)
+        public async Task<IActionResult> AddOrder(Order order, CancellationToken cancellationToken)
         {
-            _context.Orders.Add(order);
-
-            await _context.SaveChangesAsync();
-
-            return "Order added succesfully";
+            await _orderService.AddOrderAsync(order, cancellationToken);
+            return CreatedAtAction(nameof(AddOrder), order);
         }
         
         // PUT api/<OrdersController>/5
         [HttpPut]
-        public async Task<string> UpdateOrder(Order order)
+        public async Task<IActionResult> UpdateOrder(Order order, CancellationToken cancellationToken)
         {
-            var existOrder = await _context.Orders.FirstOrDefaultAsync();
+            var existOrder = await _orderService.GetOrderByIdAsync(order.Id, cancellationToken);
 
-            if (existOrder != null)
+            if (existOrder == null)
             {
-                existOrder.CustomerId = order.CustomerId;
-                await _context.SaveChangesAsync();
-                return "Order successfully updated";
+                return NotFound("Order not found.");
             }
-            else
-            {
-                return "Order not found";
-            }
+            await _orderService.UpdateOrderAsync(order, cancellationToken);
+
+            return Ok("Order successfully updated.");
+           
         }
 
         // DELETE api/<OrdersController>/
         [HttpDelete("{id}")]
-        public async Task<string> DeleteOrder(int id)
+        public async Task<IActionResult> DeleteOrder(int id, CancellationToken cancellationToken)
         {
-            var ordr = await _context.Orders.Where(o => o.Id == id).FirstOrDefaultAsync();
+            var existOrder = await _orderService.GetOrderByIdAsync(id, cancellationToken);
 
-            if (ordr != null)
+            if (existOrder == null)
             {
-                _context.Orders.Remove(ordr);
-                await _context.SaveChangesAsync();
-                return "Order deleted successfully";
+                return NotFound();
             }
-            else
-            {
-                return "Order not found.";
-            }
+            await _orderService.DeleteOrderAsync(id, cancellationToken);
+
+            return Ok();
         }
     }
 }

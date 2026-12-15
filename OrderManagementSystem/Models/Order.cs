@@ -2,12 +2,13 @@
 
 namespace OrderManagementSystem.Models
 {
-    public class Order
+    public class Order : SharedProperties
     {
         public int Id { get; set; }
         public int CustomerId { get; set; }
-        public Customer Customers { get; set; }
-
-        public ICollection<OrderItem> OrderItems { get; set; }
+        public int StatusId { get; set; }
+        public decimal TotalAmount { get; set; }
+        public Customer Customer { get; set; }
+        public Status Status { get; set; }
     }
 }

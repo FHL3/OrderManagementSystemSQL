@@ -13,9 +13,13 @@ namespace OrderManagementSystem.Repositiories
             _context = orderManagementContext;
         }
 
-        public async Task<IEnumerable<Order>> GetOrderAsync(CancellationToken cancellationToken)
+        public async Task<IEnumerable<Order>> GetOrdersAsync(CancellationToken cancellationToken)
         {
             return await _context.Orders.ToListAsync(cancellationToken);
+        }
+        public async Task<IEnumerable<Order>> GetOrdersWithCustomersAsync(CancellationToken cancellationToken)
+        {
+            return await _context.Orders.Include(c => c.Customer).AsNoTracking().ToListAsync(cancellationToken);
         }
         public async Task<Order> GetOrderByIdAsync(int id, CancellationToken cancellationToken)
         {
@@ -33,6 +37,8 @@ namespace OrderManagementSystem.Repositiories
             if (existOrder != null)
             {
                 existOrder.CustomerId = o.CustomerId;
+                existOrder.TotalAmount = o.TotalAmount;
+                existOrder.StatusId = o.StatusId;
 
                 await _context.SaveChangesAsync(cancellationToken);
             }
@@ -47,6 +53,10 @@ namespace OrderManagementSystem.Repositiories
                 _context.Orders.Remove(order);
                 await _context.SaveChangesAsync(cancellationToken);
             }
+        }
+        public async Task<decimal> GetTotalAmountAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _context.OrderItems.Where(i => i.Id == id).SumAsync(i => i.LineTotal, cancellationToken);
         }
     }
 }

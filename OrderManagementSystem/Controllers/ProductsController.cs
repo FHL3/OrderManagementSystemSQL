@@ -56,7 +56,7 @@ namespace OrderManagementSystem.Controllers
 
             await _productService.UpdateProductAsync(product, cancellationToken);
 
-            return Ok("Product successfully updated");
+            return Ok(existingProduct);
         }
 
         // DELETE api/<ProductsController>/5

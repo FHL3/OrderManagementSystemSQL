@@ -14,7 +14,7 @@ namespace OrderManagementSystem.Repositiories
         }
         public async Task<IEnumerable<Product>> GetProductsAsync(CancellationToken cancellationToken)
         {
-            return await _context.Products.ToListAsync(cancellationToken);
+            return await _context.Products.AsNoTracking().ToListAsync(cancellationToken);
         }
         public async Task<Product> GetProductByIdAsync(int id, CancellationToken cancellationToken)
         {
@@ -32,6 +32,9 @@ namespace OrderManagementSystem.Repositiories
             if (existProduct != null)
             {
                 existProduct.Name = product.Name;
+                existProduct.IsAvailable = product.IsAvailable;
+                existProduct.StockQuantity = product.StockQuantity;
+                existProduct.Price = product.Price;
 
                 await _context.SaveChangesAsync(cancellationToken);
             }

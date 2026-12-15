@@ -82,5 +82,9 @@ namespace OrderManagementSystem.Services
                 throw new Exception($"Class: {nameof(CustomerService)} Method: {nameof(DeleteOrderAsync)} Message: {ex.Message}");
             }
         }
+        public async Task<decimal> GetTotalAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _orderRespository.GetTotalAmountAsync(id , cancellationToken);
+        }
     }
 }

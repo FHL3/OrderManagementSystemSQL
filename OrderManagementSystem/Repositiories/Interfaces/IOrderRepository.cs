@@ -12,5 +12,7 @@ namespace OrderManagementSystem.Repositiories.Interfaces
         Task UpdateOrderAsync(Order order, CancellationToken cancellationToken);
 
         Task DeleteOrderAsync(int id, CancellationToken cancellationToken);
+
+        Task<decimal> GetTotalAmountAsync(int id, CancellationToken cancellationToken);
     }
 }

@@ -12,95 +12,78 @@ namespace OrderManagementSystem.Data
         public DbSet<Order> Orders { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Status> Statuses { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<Order>().HasData(
-                new Order
-                {
-                    Id = 1,
-                    CustomerId = 1
-                },
-                new Order
-                {
-                    Id = 2,
-                    CustomerId = 2
-                },
-                new Order
-                {
-                    Id = 3,
-                    CustomerId = 1
-                });
-            modelBuilder.Entity<Product>().HasData(
-                new Product
-                {
-                    Id = 1,
-                    Name = "Laptop"
-                },
-                new Product
-                {
-                    Id = 2,
-                    Name = "Mouse"
-                },
-                new Product
-                {
-                    Id = 3,
-                    Name = "Keyboard"
-                });
-            modelBuilder.Entity<OrderItem>().HasData(
-                new OrderItem
-                {
-                    Id = 1,
-                    Quantity = 1,
-                    OrderId = 1,
-                    ProductId = 1
-                },
-                new OrderItem
-                {
-                    Id = 2,
-                    Quantity = 2,
-                    OrderId = 1,
-                    ProductId = 2
-                },
-                new OrderItem
-                {
-                    Id = 3,
-                    Quantity = 1,
-                    OrderId = 2,
-                    ProductId = 3
-                },
-                new OrderItem
-                {
-                    Id = 4,
-                    Quantity = 1,
-                    OrderId = 2,
-                    ProductId = 2
-                },
-                new OrderItem
-                {
-                    Id = 5,
-                    Quantity = 1,
-                    OrderId = 3,
-                    ProductId = 1
-                },
-                new OrderItem
-                {
-                    Id = 6,
-                    Quantity = 1,
-                    OrderId = 3,
-                    ProductId = 3
-                });
 
             //Proprty
-            modelBuilder.Entity<Customer>().Property(c => c.Name).IsRequired().HasMaxLength(50);
+            modelBuilder.Entity<Customer>(entity =>
+            {
+                entity.Property(c => c.PhoneNumber).IsRequired().HasMaxLength(15);
 
+                entity.Property(c => c.Email).IsRequired().HasMaxLength(254);
+            });
+            modelBuilder.Entity<Product>(entity =>
+            {
+                entity.Property(p => p.Price).IsRequired().HasPrecision(18, 2);
+
+                entity.Property(p => p.StockQuantity).HasDefaultValue(0);
+
+                entity.Property(P => P.IsAvailable).HasDefaultValue(true);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Product_Price",
+                        "[Price] >= 0");
+                    t.HasCheckConstraint(
+                        "CK_Product_StockQuantity",
+                        "[StockQuantity] >= 0");
+                });
+            });
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.Property(o => o.TotalAmount).HasPrecision(18, 2).HasDefaultValue(0);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Order_TotalAmount",
+                        "[TotalAmount] >= 0");
+                });
+            });
+            modelBuilder.Entity<OrderItem>(entity =>
+            {
+                entity.Property(oi => oi.LineTotal).IsRequired().HasPrecision(18, 2).HasDefaultValue(0);
+
+                entity.Property(oi => oi.UnitPrice).IsRequired().HasPrecision(18, 2).HasDefaultValue(0);
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_OrderItem_UnitPrice",
+                        "[UnitPrice] >= 0");
+
+                    t.HasCheckConstraint(
+                        "CK_OrderItem_LineTotal",
+                        "[LineTotal] >= 0");
+                });
+            });
+
+            modelBuilder.Entity<Status>(entity =>
+            {
+                entity.HasKey(s => s.Id);
+
+                entity.Property(s => s.Name).IsRequired().HasMaxLength(50);
+
+                entity.HasIndex(s => s.Name).IsUnique();
+            });
             //Relationship
-            modelBuilder.Entity<Order>().HasOne(o => o.Customer).WithMany().HasForeignKey(o => o.CustomerId);
+            modelBuilder.Entity<Order>().HasOne(o => o.Status).WithMany().HasForeignKey(o => o.StatusId);
 
-            modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Orders).WithMany().HasForeignKey(oi => oi.OrderId);
-
-            modelBuilder.Entity<OrderItem>().HasOne(oi => oi.Products).WithMany().HasForeignKey(oi => oi.ProductId);
+            
         }
     }
 }

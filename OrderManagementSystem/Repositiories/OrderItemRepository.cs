@@ -34,6 +34,9 @@ namespace OrderManagementSystem.Repositiories
             {
                 existOrder.OrderId = oi.OrderId;
                 existOrder.ProductId = oi.ProductId;
+                existOrder.Quantity = oi.Quantity;
+                existOrder.UnitPrice = oi.UnitPrice;
+                existOrder.LineTotal = oi.LineTotal;
 
                 await _context.SaveChangesAsync(cancellationToken);
             }
@@ -48,6 +51,10 @@ namespace OrderManagementSystem.Repositiories
                 _context.OrderItems.Remove(orderItem);
                 await _context.SaveChangesAsync(cancellationToken);
             }
+        }
+        public async Task<decimal> GetOrderItemsTotalAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _context.OrderItems.Where(i => i.Id == id).SumAsync(i => i.LineTotal, cancellationToken);
         }
     }
 }

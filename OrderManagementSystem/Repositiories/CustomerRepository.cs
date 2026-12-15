@@ -2,7 +2,6 @@
 using OrderManagementSystem.Data;
 using OrderManagementSystem.Models;
 using OrderManagementSystem.Repositiories.Interfaces;
-using System.Collections.Immutable;
 
 namespace OrderManagementSystem.Repositiories
 {
@@ -16,8 +15,9 @@ namespace OrderManagementSystem.Repositiories
         
         public async Task<IEnumerable<Customer>> GetCustomersAsync(CancellationToken cancellationToken)
         {
-            return await _context.Customers.ToListAsync(cancellationToken);
+            return await _context.Customers.AsNoTracking().ToListAsync(cancellationToken);
         }
+        
         public async Task<Customer> GetCustomerByIdAsync(int id, CancellationToken cancellationToken)
         {
             return await _context.Customers.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
@@ -35,6 +35,8 @@ namespace OrderManagementSystem.Repositiories
             {
                 existCust.Name = customer.Name;
                 existCust.Surname = customer.Surname;
+                existCust.PhoneNumber = customer.PhoneNumber;
+                existCust.Email = customer.Email;
 
                 await _context.SaveChangesAsync(cancellationToken);
             }

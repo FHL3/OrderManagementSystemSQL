@@ -82,5 +82,15 @@ namespace OrderManagementSystem.Services
                 throw new Exception($"Class: {nameof(ProductService)} Method: {nameof(DeleteProductAsync)} Message: {ex.Message}");
             }
         }
+        public async Task<bool> CheckAvailableAsync(int id, CancellationToken cancellationToken)
+        {
+            var product = await _prepository.GetProductByIdAsync(id, cancellationToken);
+            if (product == null)
+            {
+                return false;
+            }
+            return product.IsAvailable && product.StockQuantity > 0;
+        }
+        
     }
 }
